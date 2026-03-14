@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chi ha ucciso Lady? — Dossier Investigativo</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold:#c9a227; --gold-light:#e8c84a; --gold-dark:#7a5a10;
+    --cream:#f5ead0; --ink:#1a0e05; --mahogany:#2d1305; --red-wax:#8b1a1a;
+    --font: Calibri, 'Segoe UI', Candara, Arial, sans-serif;
+  }
+  html, body { width:100%; height:100%; overflow:hidden; font-family: var(--font); }
+  .bg { position:fixed; inset:0; background-image:url('background.svg'); background-size:cover; background-position:center; z-index:0; }
+  .app { position:relative; z-index:1; width:100vw; height:100vh; display:flex; flex-direction:column; align-items:center; overflow:hidden; }
+
+  /* HEADER */
+  .header { width:100%; padding:18px 220px 0 40px; text-align:center; position:relative; flex-shrink:0; }
+  .header-deco { display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:6px; }
+  .header-line { flex:1; max-width:260px; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .header-diamond { width:9px; height:9px; background:var(--gold); transform:rotate(45deg); flex-shrink:0; }
+  .case-label { font-family:var(--font); font-size:13px; font-weight:600; letter-spacing:3px; color:var(--gold); opacity:.9; text-transform:uppercase; }
+  .main-title { font-family:var(--font); font-size:clamp(36px,5vw,64px); font-weight:700; color:var(--cream);
+    text-shadow:0 0 30px rgba(201,162,39,.6),0 2px 6px rgba(0,0,0,.95); letter-spacing:2px; line-height:1.1; margin:6px 0 5px; }
+  .main-title span { color:var(--gold); }
+  .subtitle { font-family:var(--font); font-style:italic; font-size:18px; color:rgba(245,234,208,.7); letter-spacing:1px; }
+
+  /* MUSIC BUTTON */
+  .music-wrap { position:absolute; right:30px; top:20px; }
+  .music-btn { display:flex; align-items:center; gap:10px; padding:13px 24px;
+    background:linear-gradient(135deg,#2d1508 0%,#1a0c04 60%,#2d1508 100%);
+    border:1px solid var(--gold); border-radius:3px; color:var(--gold);
+    font-family:var(--font); font-size:15px; font-weight:600; letter-spacing:1px; cursor:pointer; transition:all .3s;
+    box-shadow:0 0 20px rgba(201,162,39,.15); text-transform:uppercase; }
+  .music-btn:hover { box-shadow:0 0 30px rgba(201,162,39,.35); transform:translateY(-1px); }
+  .music-btn.playing { border-color:var(--gold-light); color:var(--gold-light); }
+  .music-icon { font-size:20px; }
+  .music-btn.playing .music-icon { animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+
+  .divider { width:80%; max-width:700px; display:flex; align-items:center; gap:12px; margin:8px 0 0; flex-shrink:0; }
+  .divider-line { flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--gold-dark),transparent); }
+  .divider-ornament { color:var(--gold); font-size:20px; opacity:.8; }
+
+  /* SCREENS */
+  .screen { display:none; width:100%; flex:1; overflow:hidden; min-height:0; }
+  .screen.active { display:flex; flex-direction:column; align-items:center; }
+
+  /* HOME */
+  #screen-home { justify-content:center; padding:16px 24px 20px; gap:22px; overflow-y:auto; }
+  .case-file { background:linear-gradient(160deg,rgba(45,20,8,.94) 0%,rgba(26,12,4,.97) 100%);
+    border:1px solid rgba(201,162,39,.45); border-radius:4px; padding:34px 48px;
+    max-width:760px; width:100%; box-shadow:0 8px 40px rgba(0,0,0,.7); position:relative; }
+  .case-file::before { content:''; position:absolute; top:9px; left:9px; right:9px; bottom:9px;
+    border:1px solid rgba(201,162,39,.15); border-radius:3px; pointer-events:none; }
+  .file-stamp { position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+    background:var(--red-wax); color:var(--cream); font-family:var(--font); font-size:12px; font-weight:700;
+    letter-spacing:3px; padding:6px 24px; text-transform:uppercase; white-space:nowrap; }
+  .case-meta { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; }
+  .meta-item label { display:block; font-family:var(--font); font-size:11px; font-weight:700; letter-spacing:3px; color:var(--gold); text-transform:uppercase; margin-bottom:6px; }
+  .meta-item p { font-family:var(--font); font-size:18px; color:var(--cream); }
+  .case-divider { height:1px; background:linear-gradient(90deg,transparent,rgba(201,162,39,.4),transparent); margin:20px 0; }
+  .case-text { font-family:var(--font); font-size:18px; line-height:1.9; color:rgba(245,234,208,.9); text-align:justify; }
+  .home-btns { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; }
+  .btn-primary { display:inline-flex; align-items:center; gap:14px; padding:20px 56px;
+    background:linear-gradient(135deg,#3d2010 0%,#1a0c04 50%,#2d1508 100%);
+    border:1px solid var(--gold); border-radius:3px; color:var(--gold-light);
+    font-family:var(--font); font-size:17px; font-weight:700; letter-spacing:3px; cursor:pointer; transition:all .35s;
+    text-transform:uppercase; box-shadow:0 4px 20px rgba(0,0,0,.5); position:relative; overflow:hidden; }
+  .btn-primary::after { content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg,transparent 0%,rgba(201,162,39,.08) 50%,transparent 100%);
+    transform:translateX(-100%); transition:transform .5s; }
+  .btn-primary:hover::after { transform:translateX(100%); }
+  .btn-primary:hover { border-color:var(--gold-light); box-shadow:0 6px 30px rgba(0,0,0,.6),0 0 40px rgba(201,162,39,.25); transform:translateY(-2px); color:#fff8e0; }
+
+  /* SECTION SCREEN */
+  .section-screen { width:100%; flex:1; overflow-y:auto; padding:10px 28px 20px; min-height:0; }
+  .section-screen::-webkit-scrollbar { width:6px; }
+  .section-screen::-webkit-scrollbar-track { background:rgba(26,12,4,.5); }
+  .section-screen::-webkit-scrollbar-thumb { background:var(--gold-dark); border-radius:3px; }
+
+  /* TOP BAR */
+  .top-bar { display:flex; align-items:center; justify-content:space-between; width:100%; max-width:1240px;
+    margin:0 auto 16px; flex-shrink:0; padding:10px 0 12px; border-bottom:1px solid rgba(201,162,39,.25); gap:16px; }
+  .top-bar-left { display:flex; align-items:center; gap:14px; }
+  .back-btn { display:inline-flex; align-items:center; gap:8px; padding:11px 22px;
+    background:transparent; border:1px solid rgba(201,162,39,.5); color:rgba(201,162,39,.9);
+    font-family:var(--font); font-size:15px; font-weight:600; letter-spacing:1px; cursor:pointer; transition:all .25s; text-transform:uppercase; }
+  .back-btn:hover { border-color:var(--gold); color:var(--gold); background:rgba(45,20,8,.5); }
+  .section-title-label { font-family:var(--font); font-size:16px; font-weight:700; letter-spacing:3px; color:var(--gold); text-transform:uppercase; }
+  .tab-switcher { display:flex; }
+  .tab-btn { padding:11px 26px; background:transparent; border:1px solid rgba(201,162,39,.35); color:rgba(201,162,39,.7);
+    font-family:var(--font); font-size:15px; font-weight:600; letter-spacing:1px; cursor:pointer; transition:all .2s; text-transform:uppercase; }
+  .tab-btn:first-child { border-radius:3px 0 0 3px; }
+  .tab-btn:last-child { border-radius:0 3px 3px 0; margin-left:-1px; }
+  .tab-btn.active { background:rgba(201,162,39,.18); border-color:var(--gold); color:var(--gold-light); }
+  .tab-btn:hover:not(.active) { color:var(--gold); border-color:rgba(201,162,39,.65); }
+
+  /* FAMILY LABEL */
+  .family-section { width:100%; max-width:1240px; margin:0 auto; }
+  .family-label { font-family:var(--font); font-size:13px; font-weight:700; letter-spacing:3px; color:rgba(201,162,39,.7);
+    text-transform:uppercase; border-bottom:1px solid rgba(201,162,39,.2); padding-bottom:7px; margin-bottom:3px; }
+
+  /* SUSPECTS GRID */
+  .suspects-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px; width:100%; max-width:1240px; margin:0 auto; }
+  .suspect-btn { display:flex; flex-direction:column; align-items:center; padding:22px 16px 20px;
+    background:linear-gradient(160deg,rgba(40,18,6,.92) 0%,rgba(22,10,3,.96) 100%);
+    border:1px solid rgba(201,162,39,.3); border-radius:4px; cursor:pointer;
+    transition:all .3s cubic-bezier(.25,.46,.45,.94); position:relative; overflow:hidden;
+    box-shadow:0 4px 16px rgba(0,0,0,.5); }
+  .suspect-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(160deg,rgba(201,162,39,.04) 0%,transparent 60%); pointer-events:none; }
+  .suspect-btn:hover { border-color:var(--gold); transform:translateY(-3px); box-shadow:0 8px 28px rgba(0,0,0,.6),0 0 20px rgba(201,162,39,.2); }
+  .suspect-btn.playing-now { border-color:var(--gold-light); animation:activeGlow 2s infinite; }
+  @keyframes activeGlow { 0%,100%{box-shadow:0 0 20px rgba(201,162,39,.3),0 8px 28px rgba(0,0,0,.6)} 50%{box-shadow:0 0 44px rgba(201,162,39,.58),0 8px 28px rgba(0,0,0,.6)} }
+  .suspect-avatar { width:70px; height:70px; border-radius:50%; background:linear-gradient(135deg,var(--mahogany),#0d0601);
+    border:2px solid rgba(201,162,39,.4); display:flex; align-items:center; justify-content:center;
+    font-family:var(--font); font-size:22px; font-weight:700; color:var(--gold); margin-bottom:13px;
+    box-shadow:0 2px 8px rgba(0,0,0,.5); transition:border-color .3s; }
+  .suspect-btn:hover .suspect-avatar, .suspect-btn.playing-now .suspect-avatar { border-color:var(--gold); }
+  .suspect-btn.playing-now .suspect-avatar { box-shadow:0 0 18px rgba(201,162,39,.55); }
+  .suspect-name { font-family:var(--font); font-size:18px; font-weight:700; color:var(--cream); letter-spacing:0.5px; text-align:center; margin-bottom:7px; }
+  .suspect-role { font-family:var(--font); font-size:14px; color:rgba(201,162,39,.8); text-align:center; line-height:1.5; }
+  .playing-badge { position:absolute; top:10px; right:10px; width:24px; height:24px; border-radius:50%; background:var(--gold);
+    display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--ink); opacity:0; transition:opacity .3s; }
+  .suspect-btn.playing-now .playing-badge { opacity:1; }
+
+  /* CLUES GRID */
+  .clues-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; width:100%; max-width:1240px; margin:0 auto; }
+  .clue-card { background:linear-gradient(160deg,rgba(40,18,6,.92) 0%,rgba(22,10,3,.96) 100%);
+    border:1px solid rgba(201,162,39,.3); border-radius:4px; padding:22px 24px 20px;
+    box-shadow:0 4px 16px rgba(0,0,0,.5); position:relative; transition:all .3s; }
+  .clue-card::before { content:''; position:absolute; inset:0; background:linear-gradient(160deg,rgba(201,162,39,.04) 0%,transparent 60%); pointer-events:none; border-radius:4px; }
+  .clue-card:hover { border-color:rgba(201,162,39,.6); box-shadow:0 6px 24px rgba(0,0,0,.6),0 0 16px rgba(201,162,39,.1); }
+  .clue-header { display:flex; align-items:flex-start; gap:16px; margin-bottom:14px; }
+  .clue-num { font-family:var(--font); font-size:34px; font-weight:700; color:var(--gold-dark); line-height:1; flex-shrink:0; }
+  .clue-title { font-family:var(--font); font-size:18px; font-weight:700; color:var(--cream); margin-bottom:5px; }
+  .clue-where { font-family:var(--font); font-size:13px; font-weight:600; letter-spacing:2px; color:var(--gold); text-transform:uppercase; opacity:.85; }
+  .clue-divider { height:1px; background:linear-gradient(90deg,rgba(201,162,39,.3),transparent); margin:14px 0; }
+  .clue-desc { font-family:var(--font); font-size:16px; color:rgba(245,234,208,.88); line-height:1.75; }
+  .clue-trigger { margin-top:14px; padding:11px 14px; background:rgba(201,162,39,.08); border-left:2px solid rgba(201,162,39,.45);
+    font-family:var(--font); font-size:14px; color:rgba(201,162,39,.85); line-height:1.55; }
+  .clue-trigger strong { display:block; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:4px; opacity:.85; }
+
+  /* LOCKED STATE */
+  .clue-card.locked .clue-desc, .clue-card.locked .clue-divider { filter:blur(5px); user-select:none; }
+  .clue-card.locked .clue-trigger { display:none; }
+  .reveal-overlay { position:absolute; inset:0; border-radius:4px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:12px; background:rgba(15,7,2,.5); cursor:pointer; transition:background .2s; }
+  .reveal-overlay:hover { background:rgba(15,7,2,.3); }
+  .reveal-overlay span { font-family:var(--font); font-size:15px; font-weight:600; letter-spacing:2px; color:var(--gold); text-transform:uppercase; }
+  .reveal-overlay .lock-icon { font-size:32px; color:var(--gold); opacity:.85; }
+  .clue-card:not(.locked) .reveal-overlay { display:none; }
+
+  /* NOW PLAYING BAR */
+  .now-playing { position:fixed; bottom:0; left:0; right:0; height:68px;
+    background:linear-gradient(90deg,rgba(15,7,2,.97) 0%,rgba(30,14,4,.98) 50%,rgba(15,7,2,.97) 100%);
+    border-top:1px solid rgba(201,162,39,.35); display:flex; align-items:center; padding:0 36px; gap:22px;
+    transform:translateY(100%); transition:transform .4s cubic-bezier(.25,.46,.45,.94); z-index:100;
+    box-shadow:0 -4px 30px rgba(0,0,0,.5); }
+  .now-playing.visible { transform:translateY(0); }
+  .np-icon { color:var(--gold); font-size:26px; animation:pulse 1.8s infinite; }
+  .np-label { font-family:var(--font); font-size:11px; font-weight:600; letter-spacing:3px; color:rgba(201,162,39,.65); text-transform:uppercase; }
+  .np-name { font-family:var(--font); font-size:20px; font-weight:700; color:var(--cream); }
+  .np-progress { flex:1; height:3px; background:rgba(255,255,255,.1); border-radius:2px; overflow:hidden; }
+  .np-progress-fill { height:100%; background:var(--gold); border-radius:2px; width:0%; transition:width .5s linear; }
+  .np-time { font-family:var(--font); font-size:14px; font-weight:600; letter-spacing:1px; color:rgba(201,162,39,.65); min-width:60px; text-align:right; }
+  .np-stop { background:transparent; border:1px solid rgba(201,162,39,.4); color:rgba(201,162,39,.75);
+    width:38px; height:38px; border-radius:50%; cursor:pointer; font-size:14px;
+    display:flex; align-items:center; justify-content:center; transition:all .25s; }
+  .np-stop:hover { border-color:var(--gold); color:var(--gold); background:rgba(45,20,8,.5); }
+
+  /* CANDLES */
+  @keyframes flicker { 0%,100%{opacity:1;transform:scaleX(1)} 10%{opacity:.91;transform:scaleX(.97)} 30%{opacity:.97;transform:scaleX(1.02)} 50%{opacity:.87;transform:scaleX(.97)} 70%{opacity:1;transform:scaleX(1.01)} }
+  .candle-left,.candle-right { position:fixed; bottom:0; width:3px; background:linear-gradient(to top,var(--gold-dark),var(--gold),#fff8e0); pointer-events:none; z-index:2; animation:flicker 3.5s infinite; }
+  .candle-left { left:26px; height:180px; }
+  .candle-right { right:26px; height:180px; animation-delay:1.2s; }
+  .candle-left::before,.candle-right::before { content:''; position:absolute; top:-12px; left:50%; transform:translateX(-50%); width:9px; height:15px; background:radial-gradient(ellipse,#fff8a0 0%,#ffd060 40%,#ff8800 70%,transparent 100%); border-radius:50% 50% 40% 40%; animation:flicker 3.5s infinite reverse; }
+  .candle-left::after,.candle-right::after { content:''; position:absolute; top:-32px; left:50%; transform:translateX(-50%); width:64px; height:84px; background:radial-gradient(ellipse,rgba(255,200,80,.25) 0%,rgba(201,162,39,.1) 40%,transparent 70%); border-radius:50%; }
+
+  /* CORNERS */
+  .corner { position:fixed; pointer-events:none; z-index:2; width:60px; height:60px; opacity:.5; }
+  .corner svg { width:100%; height:100%; }
+  .corner-tl { top:8px; left:8px; } .corner-tr { top:8px; right:8px; transform:scaleX(-1); }
+  .corner-bl { bottom:8px; left:8px; transform:scaleY(-1); } .corner-br { bottom:8px; right:8px; transform:scale(-1); }
+
+  /* ANIMATIONS */
+  .screen-fade { animation:fadeIn .45s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+  .stagger-in { animation:fadeIn .4s ease both; }
+  .stagger-in:nth-child(1){animation-delay:.04s} .stagger-in:nth-child(2){animation-delay:.08s}
+  .stagger-in:nth-child(3){animation-delay:.12s} .stagger-in:nth-child(4){animation-delay:.16s}
+  .stagger-in:nth-child(5){animation-delay:.20s} .stagger-in:nth-child(6){animation-delay:.24s}
+  .stagger-in:nth-child(7){animation-delay:.28s} .stagger-in:nth-child(8){animation-delay:.32s}
+  .stagger-in:nth-child(9){animation-delay:.36s} .stagger-in:nth-child(10){animation-delay:.40s}
+  .stagger-in:nth-child(11){animation-delay:.44s} .stagger-in:nth-child(12){animation-delay:.48s}
+  .stagger-in:nth-child(13){animation-delay:.52s} .stagger-in:nth-child(14){animation-delay:.56s}
+  .stagger-in:nth-child(15){animation-delay:.60s}
+  .scroll-pad { height:80px; width:100%; }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="corner corner-tl"><svg viewBox="0 0 60 60" fill="none"><path d="M2 58V20C2 10 10 2 20 2H58" stroke="#c9a227" stroke-width="1.5"/><path d="M2 40V22C2 14 10 6 18 4" stroke="#c9a227" stroke-width="0.5" opacity="0.5"/><circle cx="4" cy="4" r="3" fill="#c9a227" opacity="0.7"/></svg></div>
+<div class="corner corner-tr"><svg viewBox="0 0 60 60" fill="none"><path d="M2 58V20C2 10 10 2 20 2H58" stroke="#c9a227" stroke-width="1.5"/><circle cx="4" cy="4" r="3" fill="#c9a227" opacity="0.7"/></svg></div>
+<div class="corner corner-bl"><svg viewBox="0 0 60 60" fill="none"><path d="M2 58V20C2 10 10 2 20 2H58" stroke="#c9a227" stroke-width="1.5"/><circle cx="4" cy="4" r="3" fill="#c9a227" opacity="0.7"/></svg></div>
+<div class="corner corner-br"><svg viewBox="0 0 60 60" fill="none"><path d="M2 58V20C2 10 10 2 20 2H58" stroke="#c9a227" stroke-width="1.5"/><circle cx="4" cy="4" r="3" fill="#c9a227" opacity="0.7"/></svg></div>
+<div class="candle-left"></div>
+<div class="candle-right"></div>
+
+<div class="app">
+
+  <header class="header">
+    <div class="header-deco">
+      <div class="header-line"></div>
+      <span class="header-diamond"></span>
+      <span class="case-label">Residence I Girasoli — Dossier N. 001</span>
+      <span class="header-diamond"></span>
+      <div class="header-line"></div>
+    </div>
+    <h1 class="main-title">Chi ha ucciso <span>Lady</span>?</h1>
+    <p class="subtitle">Un mistero da risolvere questa sera</p>
+    <div class="music-wrap">
+      <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+        <span class="music-icon" id="musicIcon">♪</span>
+        <span id="musicLabel">Musica</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-ornament">✦</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active screen-fade" id="screen-home">
+    <div class="case-file">
+      <span class="file-stamp">Caso Aperto — Residence I Girasoli</span>
+      <div class="case-meta">
+        <div class="meta-item"><label>Vittima</label><p>Lady — gatta di Jonata, 7 anni</p></div>
+        <div class="meta-item"><label>Causa del decesso</label><p>Trauma da impatto contundente</p></div>
+        <div class="meta-item"><label>Ora stimata</label><p>Circa le 16:00 del pomeriggio</p></div>
+        <div class="meta-item"><label>Luogo del ritrovamento</label><p>Ingresso portone — I Girasoli</p></div>
+      </div>
+      <div class="case-divider"></div>
+      <p class="case-text">Questa mattina, Jonata ha trovato la sua amatissima gatta Lady senza vita all'ingresso del portone del residence "I Girasoli". Il veterinario ha stabilito che la morte è avvenuta per un trauma da impatto contundente. Non è stato un incidente. Qualcuno tra i residenti sa cosa è successo ieri pomeriggio nel cortile.<br/><br/>Il vostro compito: interrogate i vicini, raccogliete gli indizi e scoprite il colpevole.</p>
+    </div>
+    <div class="home-btns">
+      <button class="btn-primary" onclick="showScreen('section');setTab('suspects')"><span>⚜</span><span>Interrogatori</span><span>⚜</span></button>
+      <button class="btn-primary" onclick="showScreen('section');setTab('clues')"><span>✦</span><span>Indizi</span><span>✦</span></button>
+    </div>
+  </div>
+
+  <!-- SECTION -->
+  <div class="screen" id="screen-section">
+
+    <div class="top-bar screen-fade">
+      <div class="top-bar-left">
+        <button class="back-btn" onclick="showScreen('home')">← Caso</button>
+        <span class="section-title-label" id="sectionLabel">Interrogatori</span>
+      </div>
+      <div class="tab-switcher">
+        <button class="tab-btn active" id="tab-suspects" onclick="setTab('suspects')">Indiziati</button>
+        <button class="tab-btn" id="tab-clues" onclick="setTab('clues')">Indizi</button>
+      </div>
+    </div>
+
+    <!-- SUSPECTS -->
+    <div class="section-screen" id="panel-suspects">
+      <div class="suspects-grid">
+
+        <div class="family-section stagger-in"><p class="family-label">✦ Balcone — Vicino solitario</p></div>
+        <div class="suspect-btn stagger-in" id="btn-Ferruccio" onclick="playTestimonianza('Ferruccio')">
+          <div class="playing-badge">♪</div>
+          <div class="suspect-avatar">FE</div>
+          <div class="suspect-name">Ferruccio</div>
+          <div class="suspect-role">Il vicino anziano<br/>dal balcone</div>
+        </div>
+
+        <div class="family-section stagger-in"><p class="family-label">✦ Giardino 1 — Sara, Attilio &amp; Vittoria</p></div>
+        <div class="suspect-btn stagger-in" id="btn-Sara" onclick="playTestimonianza('Sara')">
+          <div class="playing-badge">♪</div>
+          <div class="suspect-avatar">SA</div>
+          <div class="suspect-name">Sara</div>
+          <div class="suspect-role">La vicina scorbutica<br/>e diffidente</div>
+        </div>
+        <div class="suspect-btn stagger-in" id="btn-Attilio" onclick="playTestimonianza('Attilio')">
+          <div class="playing-badge">♪</div>
+          <div class="suspect-avatar">AT</div>
+          <div class="suspect-name">Attilio</div>
+          <div class="suspect-role">Il marito tonto<br/>e trasandato</div>
+        </div>
+        <div class="suspect-btn stagger-in" id="btn-Vittoria" onclick="playTestimonianza('Vittoria')">
+          <div class="playing-badge">♪</div>
+          <div class="suspect-avatar">VI</div>
+          <div class="suspect-name">Vittoria</div>
+          <div class="suspect-role">8 anni — ingenua<br/>e spontanea</div>
+        </div>
+
+        <div class="family-section stagger-in"><p class="family-label">✦ Giardino 2 — Jonata, Graziella, Virginia &amp; Veronica</p></div>
+        <div class="suspect-btn stagger-in" id="btn-Jonata" onclick="playTestimonianza('Jonata')">
+          <div class="playing-badge">♪</div>
+          <div class="suspect-avatar">JO</div>
+          <div class="suspect-name">Jonata</div>
+          <div class="suspect-role">Il padrone di Lady<br/>furioso e sconvolto</div>
+        </div>
+        <div class="suspect-btn stagger-in" id="btn-Graziella" onclick="playTestimonianza('Graziella')">
+          <div class="playing-badge">♪</div>
+          <div class="suspect-avatar">GR</div>
+          <div class="suspect-name">Graziella</div>
+          <div class="suspect-role">La moglie svampita<br/>sempre distratta</div>
+        </div>
+        <div class="suspect-btn stagger-in" id="btn-Virginia" onclick="playTestimonianza('Virginia')">
+          <div class="playing-badge">♪</div>
+          <div class="suspect-avatar">VG</div>
+          <div class="suspect-name">Virginia</div>
+          <div class="suspect-role">18 anni — sempre<br/>al telefono</div>
+        </div>
+        <div class="suspect-btn stagger-in" id="btn-Veronica" onclick="playTestimonianza('Veronica')">
+          <div class="playing-badge">♪</div>
+          <div class="suspect-avatar">VR</div>
+          <div class="suspect-name">Veronica</div>
+          <div class="suspect-role">7 anni — la piccola<br/>bugiarda</div>
+        </div>
+
+        <div class="family-section stagger-in"><p class="family-label">✦ Giardino 3 — Sonia, Lemmo &amp; Geronimo</p></div>
+        <div class="suspect-btn stagger-in" id="btn-Sonia" onclick="playTestimonianza('Sonia')">
+          <div class="playing-badge">♪</div>
+          <div class="suspect-avatar">SO</div>
+          <div class="suspect-name">Sonia</div>
+          <div class="suspect-role">Amante dei gatti,<br/>versione che cambia</div>
+        </div>
+        <div class="suspect-btn stagger-in" id="btn-Lemmo" onclick="playTestimonianza('Lemmo')">
+          <div class="playing-badge">♪</div>
+          <div class="suspect-avatar">LE</div>
+          <div class="suspect-name">Lemmo</div>
+          <div class="suspect-role">Il bonaccione<br/>senza filtri</div>
+        </div>
+        <div class="suspect-btn stagger-in" id="btn-Geronimo" onclick="playTestimonianza('Geronimo')">
+          <div class="playing-badge">♪</div>
+          <div class="suspect-avatar">GE</div>
+          <div class="suspect-name">Geronimo</div>
+          <div class="suspect-role">11 anni — cattivello<br/>che gioca a calcio</div>
+        </div>
+
+        <div class="scroll-pad"></div>
+      </div>
+    </div>
+
+    <!-- CLUES -->
+    <div class="section-screen" id="panel-clues" style="display:none">
+      <div class="clues-grid">
+
+        <!-- 01 -->
+        <div class="clue-card locked stagger-in">
+          <div class="reveal-overlay" onclick="revealClue(this)">
+            <span class="lock-icon">🔒</span>
+            <span>Rivela indizio</span>
+          </div>
+          <div class="clue-header">
+            <div class="clue-num">01</div>
+            <div>
+              <div class="clue-title">Il bastone di Ferruccio</div>
+              <div class="clue-where">Casa di Ferruccio</div>
+            </div>
+          </div>
+          <div class="clue-divider"></div>
+          <div class="clue-desc">Sembra avere dei peli neri attaccati alla punta, ma Ferruccio dice che sono solo fili d'erba e che lo usa solo per sostenersi quando cammina.</div>
+          <div class="clue-trigger"><strong>Stato d'animo</strong>Confuso.</div>
+        </div>
+
+        <!-- 02 -->
+        <div class="clue-card locked stagger-in">
+          <div class="reveal-overlay" onclick="revealClue(this)">
+            <span class="lock-icon">🔒</span>
+            <span>Rivela indizio</span>
+          </div>
+          <div class="clue-header">
+            <div class="clue-num">02</div>
+            <div>
+              <div class="clue-title">Il martello di Vittoria</div>
+              <div class="clue-where">Giardino 1</div>
+            </div>
+          </div>
+          <div class="clue-divider"></div>
+          <div class="clue-desc">Il martello è stato trovato nel Giardino 1, vicino al cancello. È di legno e pulito.</div>
+          <div class="clue-trigger"><strong>Stato d'animo</strong>Alterata.</div>
+        </div>
+
+        <!-- 03 -->
+        <div class="clue-card locked stagger-in">
+          <div class="reveal-overlay" onclick="revealClue(this)">
+            <span class="lock-icon">🔒</span>
+            <span>Rivela indizio</span>
+          </div>
+          <div class="clue-header">
+            <div class="clue-num">03</div>
+            <div>
+              <div class="clue-title">La begonia di Sara</div>
+              <div class="clue-where">Giardino 1</div>
+            </div>
+          </div>
+          <div class="clue-divider"></div>
+          <div class="clue-desc">Sotterrata con la begonia, c'è una forbice. Sara dice di averla sbadatamente interrata assieme alla begonia mentre la potava.</div>
+          <div class="clue-trigger"><strong>Stato d'animo</strong>Divertita.</div>
+        </div>
+
+        <!-- 04 -->
+        <div class="clue-card locked stagger-in">
+          <div class="reveal-overlay" onclick="revealClue(this)">
+            <span class="lock-icon">🔒</span>
+            <span>Rivela indizio</span>
+          </div>
+          <div class="clue-header">
+            <div class="clue-num">04</div>
+            <div>
+              <div class="clue-title">Il graffio sul braccio</div>
+              <div class="clue-where">Giardino 2</div>
+            </div>
+          </div>
+          <div class="clue-divider"></div>
+          <div class="clue-desc">Geronimo ha un graffio fresco e profondo sul braccio sinistro. Dice di esserselo fatto mentre giocava a calcio in giardino, contro le spine della siepe.</div>
+          <div class="clue-trigger"><strong>Stato d'animo</strong>Indifferente.</div>
+        </div>
+
+        <!-- 05 -->
+        <div class="clue-card locked stagger-in">
+          <div class="reveal-overlay" onclick="revealClue(this)">
+            <span class="lock-icon">🔒</span>
+            <span>Rivela indizio</span>
+          </div>
+          <div class="clue-header">
+            <div class="clue-num">05</div>
+            <div>
+              <div class="clue-title">Il pallone di Geronimo</div>
+              <div class="clue-where">Giardino 2</div>
+            </div>
+          </div>
+          <div class="clue-divider"></div>
+          <div class="clue-desc">Trovato in cantina del Giardino 2, sembra essere pulito. Sonia dice che Geronimo lo ha lasciato lì mentre studiava.</div>
+          <div class="clue-trigger"><strong>Stato d'animo</strong>Frettolosa.</div>
+        </div>
+
+        <!-- 06 -->
+        <div class="clue-card locked stagger-in">
+          <div class="reveal-overlay" onclick="revealClue(this)">
+            <span class="lock-icon">🔒</span>
+            <span>Rivela indizio</span>
+          </div>
+          <div class="clue-header">
+            <div class="clue-num">06</div>
+            <div>
+              <div class="clue-title">Il cellulare di Virginia</div>
+              <div class="clue-where">Giardino 3</div>
+            </div>
+          </div>
+          <div class="clue-divider"></div>
+          <div class="clue-desc">Messaggio a Chiara: "Quella gattaccia mi ha graffiata di nuovo. Fa sempre così. Stupida Lady. Nel pomeriggio ti devo raccontare delle news!". Ora del messaggio: 10:35.</div>
+          <div class="clue-trigger"><strong>Stato d'animo</strong>Preoccupata.</div>
+        </div>
+
+        <!-- 07 -->
+        <div class="clue-card locked stagger-in">
+          <div class="reveal-overlay" onclick="revealClue(this)">
+            <span class="lock-icon">🔒</span>
+            <span>Rivela indizio</span>
+          </div>
+          <div class="clue-header">
+            <div class="clue-num">07</div>
+            <div>
+              <div class="clue-title">Il fucile di Jonata</div>
+              <div class="clue-where">Giardino 3</div>
+            </div>
+          </div>
+          <div class="clue-divider"></div>
+          <div class="clue-desc">Il fucile di Jonata è stato trovato nascosto nel Giardino 3. È di tipo caccia e sembra essere stato usato recentemente. Jonata dice di averlo nascosto per paura che Veronica lo trovasse.</div>
+          <div class="clue-trigger"><strong>Stato d'animo</strong>Incazzato.</div>
+        </div>
+
+        <!-- 08 -->
+        <div class="clue-card locked stagger-in">
+          <div class="reveal-overlay" onclick="revealClue(this)">
+            <span class="lock-icon">🔒</span>
+            <span>Rivela indizio</span>
+          </div>
+          <div class="clue-header">
+            <div class="clue-num">08</div>
+            <div>
+              <div class="clue-title">La gatta Lady</div>
+              <div class="clue-where">Davanti al portone</div>
+            </div>
+          </div>
+          <div class="clue-divider"></div>
+          <div class="clue-desc">Giace sul camminamento, ma non si vede alcun segno evidente o sangue.</div>
+          <div class="clue-trigger"><strong>Stato d'animo</strong>Tranquillo.</div>
+        </div>
+
+        <div class="scroll-pad"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Now Playing bar -->
+<div class="now-playing" id="nowPlaying">
+  <span class="np-icon">♪</span>
+  <div>
+    <div class="np-label">Testimonianza in corso</div>
+    <div class="np-name" id="npName">—</div>
+  </div>
+  <div class="np-progress"><div class="np-progress-fill" id="npProgress"></div></div>
+  <div class="np-time" id="npTime">0:00</div>
+  <button class="np-stop" onclick="stopCurrentAudio()" title="Ferma">■</button>
+</div>
+
+<audio id="bgMusic" loop><source src="background.mp3" type="audio/mpeg"/></audio>
+<audio id="voiceAudio"></audio>
+
+<script>
+  let musicPlaying = false;
+  let currentSuspect = null;
+  let progressInterval = null;
+
+  const bgMusic    = document.getElementById('bgMusic');
+  const voiceAudio = document.getElementById('voiceAudio');
+
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const t = document.getElementById('screen-' + name);
+    t.classList.add('active', 'screen-fade');
+    t.querySelectorAll('.stagger-in').forEach(el => {
+      el.style.animation = 'none';
+      el.offsetHeight;
+      el.style.animation = '';
+    });
+  }
+
+  function setTab(tab) {
+    const isSusp = tab === 'suspects';
+    document.getElementById('panel-suspects').style.display = isSusp ? '' : 'none';
+    document.getElementById('panel-clues').style.display    = isSusp ? 'none' : '';
+    document.getElementById('tab-suspects').classList.toggle('active', isSusp);
+    document.getElementById('tab-clues').classList.toggle('active', !isSusp);
+    document.getElementById('sectionLabel').textContent = isSusp ? 'Interrogatori' : 'Indizi';
+    const panel = document.getElementById(isSusp ? 'panel-suspects' : 'panel-clues');
+    panel.querySelectorAll('.stagger-in').forEach(el => {
+      el.style.animation = 'none';
+      el.offsetHeight;
+      el.style.animation = '';
+    });
+  }
+
+  function revealClue(overlay) {
+    overlay.closest('.clue-card').classList.remove('locked');
+    overlay.remove();
+  }
+
+  function toggleMusic() {
+    const btn   = document.getElementById('musicBtn');
+    const icon  = document.getElementById('musicIcon');
+    const label = document.getElementById('musicLabel');
+    if (!musicPlaying) {
+      bgMusic.volume = 0;
+      bgMusic.play().catch(() => {});
+      musicPlaying = true;
+      btn.classList.add('playing');
+      icon.textContent  = '♬';
+      label.textContent = 'Attiva';
+      fadeAudio(bgMusic, 0, 0.35);
+    } else {
+      fadeAudio(bgMusic, bgMusic.volume, 0, () => {
+        bgMusic.pause();
+        bgMusic.currentTime = 0;
+      });
+      musicPlaying = false;
+      btn.classList.remove('playing');
+      icon.textContent  = '♪';
+      label.textContent = 'Musica';
+    }
+  }
+
+  function fadeAudio(audio, from, to, cb, steps = 24) {
+    audio.volume = from;
+    let step = 0;
+    const iv = setInterval(() => {
+      step++;
+      audio.volume = Math.max(0, Math.min(1, from + (to - from) * (step / steps)));
+      if (step >= steps) { clearInterval(iv); if (cb) cb(); }
+    }, 70);
+  }
+
+  function playTestimonianza(name) {
+    if (currentSuspect && currentSuspect !== name) {
+      const prev = document.getElementById('btn-' + currentSuspect);
+      if (prev) prev.classList.remove('playing-now');
+    }
+    if (currentSuspect === name && !voiceAudio.paused) {
+      stopCurrentAudio();
+      return;
+    }
+    currentSuspect = name;
+    const btn = document.getElementById('btn-' + name);
+    if (btn) btn.classList.add('playing-now');
+
+    if (musicPlaying) fadeAudio(bgMusic, bgMusic.volume, 0.07);
+
+    voiceAudio.src = name + '.mp3';
+    voiceAudio.load();
+    voiceAudio.volume = 1.0;
+    voiceAudio.play().catch(() => showAudioError(name));
+
+    document.getElementById('npName').textContent     = name;
+    document.getElementById('nowPlaying').classList.add('visible');
+    document.getElementById('npProgress').style.width = '0%';
+    document.getElementById('npTime').textContent     = '0:00';
+
+    clearInterval(progressInterval);
+    progressInterval = setInterval(() => {
+      if (!voiceAudio.duration) return;
+      const pct = (voiceAudio.currentTime / voiceAudio.duration) * 100;
+      document.getElementById('npProgress').style.width = pct + '%';
+      const m = Math.floor(voiceAudio.currentTime / 60);
+      const s = Math.floor(voiceAudio.currentTime % 60).toString().padStart(2, '0');
+      document.getElementById('npTime').textContent = m + ':' + s;
+    }, 400);
+  }
+
+  voiceAudio.addEventListener('ended', () => {
+    clearInterval(progressInterval);
+    document.getElementById('npProgress').style.width = '100%';
+    if (currentSuspect) {
+      const btn = document.getElementById('btn-' + currentSuspect);
+      if (btn) btn.classList.remove('playing-now');
+    }
+    currentSuspect = null;
+    if (musicPlaying) fadeAudio(bgMusic, bgMusic.volume, 0.35);
+    setTimeout(() => document.getElementById('nowPlaying').classList.remove('visible'), 1800);
+  });
+
+  function stopCurrentAudio() {
+    voiceAudio.pause();
+    voiceAudio.currentTime = 0;
+    clearInterval(progressInterval);
+    if (currentSuspect) {
+      const btn = document.getElementById('btn-' + currentSuspect);
+      if (btn) btn.classList.remove('playing-now');
+    }
+    currentSuspect = null;
+    document.getElementById('nowPlaying').classList.remove('visible');
+    if (musicPlaying) fadeAudio(bgMusic, bgMusic.volume, 0.35);
+  }
+
+  function showAudioError(name) {
+    clearInterval(progressInterval);
+    document.getElementById('npName').textContent = name + '.mp3 — file non trovato';
+    const btn = document.getElementById('btn-' + name);
+    if (btn) btn.classList.remove('playing-now');
+    currentSuspect = null;
+    if (musicPlaying) fadeAudio(bgMusic, bgMusic.volume, 0.35);
+    setTimeout(() => document.getElementById('nowPlaying').classList.remove('visible'), 3000);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') stopCurrentAudio();
+    if (e.key === ' ' && e.target === document.body) {
+      e.preventDefault();
+      currentSuspect ? stopCurrentAudio() : toggleMusic();
+    }
+  });
+</script>
+</body>
+</html>
